@@ -8,7 +8,7 @@ same SQLite schema, now taken from "runs on my machine" to a live,
 publicly reachable deployment with a final QA pass across every
 feature built in Weeks 1–5.
 
-**Live API:** `<PASTE YOUR RENDER/RAILWAY/FLY.IO URL HERE ONCE DEPLOYED>`
+**Live API:** `<https://asl-internship-swdev-week6-final-manumha-nadeem-production.up.railway.app>`
 **Health check:** `<LIVE URL>/health`
 
 > Replace the two lines above after deploying — see "Deployment"
