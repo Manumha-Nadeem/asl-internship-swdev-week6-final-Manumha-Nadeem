@@ -1,0 +1,32 @@
+# Render Blueprint — one-click deploy for the Library Management System v6.
+#
+# Usage: push this repo to GitHub, then on Render choose
+# "New +" -> "Blueprint" and point it at the repo. Render reads this
+# file and provisions the service + disk automatically. You still set
+# JWT_SECRET_KEY yourself in the dashboard (sync: false below means
+# Render will prompt for it rather than storing a default).
+#
+# The persistent disk is what satisfies "hosted database / persistent
+# storage" for this project: it's mounted at /app/data, which is
+# exactly where database/connection.py already writes library.db, so
+# no code change was needed — the SQLite file just survives restarts
+# and redeploys instead of living on the container's ephemeral disk.
+
+services:
+  - type: web
+    name: library-management-system-v6
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_EXP_MINUTES
+        value: 60
+      - key: FLASK_ENV
+        value: production
+    disk:
+      name: library-data
+      mountPath: /app/data
+      sizeGB: 1

@@ -1,0 +1,9 @@
+# Library Management System v5 - Secure, Tested & Containerized API
+# Adds JWT auth, role-based access control, and automated testing on
+# top of Week 4's Flask API.
+Flask>=3.0
+pytest>=7.0
+PyJWT>=2.8
+bcrypt>=4.1
+python-dotenv==1.2.2
+gunicorn>=21.2

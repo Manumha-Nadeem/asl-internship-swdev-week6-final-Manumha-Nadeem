@@ -1,0 +1,286 @@
+{
+  "info": {
+    "name": "Library Management System v5",
+    "description": "Auth (register/login), books, members, and loans for the Week 5 secure/tested/containerized API. Set `base_url`, then run 'Login as Admin' and 'Login as Member' to auto-populate the token variables used by the rest of the collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000" },
+    { "key": "admin_token", "value": "" },
+    { "key": "member_token", "value": "" },
+    { "key": "book_id", "value": "1" },
+    { "key": "member_id", "value": "1" },
+    { "key": "loan_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin1\",\n  \"email\": \"admin1@example.com\",\n  \"password\": \"correct-horse-battery-staple\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ayesha\",\n  \"email\": \"ayesha.khan@example.com\",\n  \"password\": \"correct-horse-battery-staple\",\n  \"role\": \"member\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', body.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin1\",\n  \"password\": \"correct-horse-battery-staple\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Member",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('member_token', body.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ayesha\",\n  \"password\": \"correct-horse-battery-staple\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Who Am I (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books (admin-only writes)",
+      "item": [
+        {
+          "name": "Create Book (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9780132350884\",\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"total_copies\": 2\n}"
+            },
+            "url": "{{base_url}}/api/books"
+          }
+        },
+        {
+          "name": "Create Book as Member (expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{member_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"111-1\",\n  \"title\": \"X\",\n  \"author\": \"Y\",\n  \"total_copies\": 1\n}"
+            },
+            "url": "{{base_url}}/api/books"
+          }
+        },
+        {
+          "name": "List Books (any authenticated user)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": "{{base_url}}/api/books"
+          }
+        },
+        {
+          "name": "List Books, No Token (expect 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/books"
+          }
+        },
+        {
+          "name": "Get Book",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Update Book (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Clean Code (2nd Ed.)\"\n}" },
+            "url": "{{base_url}}/api/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Delete Book (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/books/{{book_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Members (admin-only)",
+      "item": [
+        {
+          "name": "Create Member (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_code\": \"MBR001\",\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha.khan+patron@example.com\"\n}"
+            },
+            "url": "{{base_url}}/api/members"
+          }
+        },
+        {
+          "name": "List Members (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/members"
+          }
+        },
+        {
+          "name": "Get Member's Loans (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/members/{{member_id}}/loans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans (any authenticated user; reports are admin-only)",
+      "item": [
+        {
+          "name": "Borrow Book (member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{member_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": {{book_id}},\n  \"member_id\": {{member_id}}\n}"
+            },
+            "url": "{{base_url}}/api/loans/borrow"
+          }
+        },
+        {
+          "name": "Return Loan (member)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": "{{base_url}}/api/loans/{{loan_id}}/return"
+          }
+        },
+        {
+          "name": "List Loans",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/loans"
+          }
+        },
+        {
+          "name": "Active Loans Report (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/loans/reports/active"
+          }
+        },
+        {
+          "name": "Active Loans Report as Member (expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{member_token}}" }],
+            "url": "{{base_url}}/api/loans/reports/active"
+          }
+        },
+        {
+          "name": "Overdue Loans Report (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": "{{base_url}}/api/loans/reports/overdue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    }
+  ]
+}

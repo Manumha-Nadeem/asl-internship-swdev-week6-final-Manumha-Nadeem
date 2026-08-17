@@ -1,0 +1,19 @@
+# Bonus feature: run the API with one command instead of a manual
+# `docker build` + `docker run`. Uses a named volume for data/ so the
+# SQLite file survives container restarts/rebuilds.
+
+services:
+  api:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-long-random-value}
+      JWT_EXP_MINUTES: ${JWT_EXP_MINUTES:-60}
+    volumes:
+      - library-data:/app/data
+      - library-logs:/app/logs
+
+volumes:
+  library-data:
+  library-logs:
